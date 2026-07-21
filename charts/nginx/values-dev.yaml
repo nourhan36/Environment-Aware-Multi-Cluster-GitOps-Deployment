@@ -1,0 +1,26 @@
+replicaCount: 1
+
+environment: dev
+
+html:
+  title: "NGINX DEV"
+  message: "Hello from the Development Cluster"
+
+resources:
+  requests:
+    cpu: 30m
+    memory: 64Mi
+  limits:
+    cpu: 150m
+    memory: 128Mi
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+
+podLabels:
+  environment: dev
+  tier: frontend
