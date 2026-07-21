@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nginx
+description: Environment-aware NGINX Helm chart for multi-cluster GitOps
+type: application
+version: 0.2.0
+appVersion: "1.27"
