@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: multi-cluster-gitops
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Environment-aware GitOps deployments for development and production clusters
+
+  sourceRepos:
+    - https://github.com/nourhan36/Environment-Aware-Multi-Cluster-GitOps-Deployment
+    - https://prometheus-community.github.io/helm-charts
+
+  destinations:
+    - server: '*'
+      namespace: nginx
+    - server: '*'
+      namespace: monitoring
+
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+
+  orphanedResources:
+    warn: true

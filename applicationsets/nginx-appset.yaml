@@ -1,0 +1,61 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nginx-appset
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: environment
+              operator: In
+              values:
+                - dev
+                - prod
+
+  template:
+    metadata:
+      name: '{{ .name }}-nginx'
+      labels:
+        app.kubernetes.io/part-of: multi-cluster-gitops
+        environment: '{{ index .metadata.labels "environment" }}'
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: multi-cluster-gitops
+
+      source:
+        repoURL: https://github.com/nourhan36/Environment-Aware-Multi-Cluster-GitOps-Deployment
+        targetRevision: main
+        path: charts/nginx
+        helm:
+          releaseName: nginx
+          valueFiles:
+            - 'values-{{ index .metadata.labels "environment" }}.yaml'
+
+      destination:
+        server: '{{ .server }}'
+        namespace: nginx
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - PrunePropagationPolicy=foreground
+          - PruneLast=true
+          - ApplyOutOfSyncOnly=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
