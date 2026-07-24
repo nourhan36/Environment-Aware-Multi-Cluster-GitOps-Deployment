@@ -3,10 +3,13 @@ kind: AppProject
 metadata:
   name: multi-cluster-gitops
   namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: multi-cluster-gitops
+    app.kubernetes.io/managed-by: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 spec:
-  description: Environment-aware GitOps deployments for development and production clusters
+  description: Environment-aware GitOps deployments for development and production workloads
 
   sourceRepos:
     - https://github.com/nourhan36/Environment-Aware-Multi-Cluster-GitOps-Deployment
@@ -17,6 +20,8 @@ spec:
       namespace: nginx
     - server: '*'
       namespace: monitoring
+    - server: '*'
+      namespace: argocd
 
   namespaceResourceWhitelist:
     - group: '*'
