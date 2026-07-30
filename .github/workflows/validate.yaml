@@ -1,0 +1,56 @@
+name: Validate GitOps Configuration
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint development configuration
+        run: |
+          helm lint charts/nginx \
+            --values charts/nginx/values-dev.yaml
+
+      - name: Lint production configuration
+        run: |
+          helm lint charts/nginx \
+            --values charts/nginx/values-prod.yaml
+
+      - name: Render development manifests
+        run: |
+          helm template nginx charts/nginx \
+            --namespace nginx \
+            --values charts/nginx/values-dev.yaml \
+            > /tmp/nginx-dev.yaml
+
+      - name: Render production manifests
+        run: |
+          helm template nginx charts/nginx \
+            --namespace nginx \
+            --values charts/nginx/values-prod.yaml \
+            > /tmp/nginx-prod.yaml
+
+      - name: Verify rendered manifests
+        run: |
+          test -s /tmp/nginx-dev.yaml
+          test -s /tmp/nginx-prod.yaml
+          grep -q "kind: Deployment" /tmp/nginx-dev.yaml
+          grep -q "kind: Deployment" /tmp/nginx-prod.yaml
+          grep -q "kind: Service" /tmp/nginx-dev.yaml
+          grep -q "kind: Service" /tmp/nginx-prod.yaml
